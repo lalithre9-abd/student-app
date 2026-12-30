@@ -6,8 +6,8 @@ require("dotenv").config();
   
 const app = express(); 
   
-app.use(cors({ 
-    origin: "https://student-app-delta-kohl.vercel.app" 
+app.use(cors({
+    origin: "https://student-app-frontend-lac.vercel.app"
 })); 
 app.use(express.json()); 
   
