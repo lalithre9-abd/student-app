@@ -10,7 +10,9 @@ app.use(cors({
     origin: "https://student-app-frontend-lac.vercel.app"
 })); 
 app.use(express.json()); 
-  
+app.get("/", (req, res) => {
+    res.send("Student Management Backend is Running Successfully!");
+});
 // Demo user store. In a real application, use a database. 
 let users = []; 
 let students = [ 
