@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios"; 
 import "./App.css"; 
   
-const API = "https://student-app-2dgo.onrender.com"; 
+const API = "https://student-app-2dgo.onrender.com/api"; 
   
 function App() { 
     const [username, setUsername] = useState(""); 
