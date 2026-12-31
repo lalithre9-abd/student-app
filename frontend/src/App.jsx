@@ -15,6 +15,9 @@ function App() {
     const [name, setName] = useState(""); 
     const [course, setCourse] = useState(""); 
     const [message, setMessage] = useState(""); 
+    const [editingStudentId, setEditingStudentId] = useState(null);
+    const [editName, setEditName] = useState("");
+    const [editCourse, setEditCourse] = useState("");
   
     // Login and receive the JWT from Express 
     const handleLogin = async (e) => { 
@@ -120,6 +123,74 @@ const addStudent = async (e) => {
 };
  
   
+const startEdit = (student) => {
+    setEditingStudentId(student.id);
+    setEditName(student.name);
+    setEditCourse(student.course);
+};
+
+const cancelEdit = () => {
+    setEditingStudentId(null);
+    setEditName("");
+    setEditCourse("");
+};
+
+const updateStudent = async (id) => {
+    const cleanName = editName.trim();
+    const cleanCourse = editCourse.trim();
+
+    if (!cleanName || !cleanCourse) {
+        Swal.fire("Error", "Name and course are required.", "warning");
+        return;
+    }
+
+    const duplicate = students.some(student =>
+        student.id !== id &&
+        student.name.trim().toLowerCase() === cleanName.toLowerCase() &&
+        student.course.trim().toLowerCase() === cleanCourse.toLowerCase()
+    );
+
+    if (duplicate) {
+        Swal.fire(
+            "Duplicate Student!",
+            "Another student with the same name and course already exists.",
+            "warning"
+        );
+        return;
+    }
+
+    try {
+        await axios.put(
+            `${API}/students/${id}`,
+            {
+                name: cleanName,
+                course: cleanCourse
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        await fetchStudents();
+        cancelEdit();
+
+        Swal.fire(
+            "Updated!",
+            "Student details updated successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        Swal.fire(
+            "Update Failed",
+            error.response?.data?.message || "Unable to update student.",
+            "error"
+        );
+    }
+};
+
     // Delete a student 
     const deleteStudent = async (id) => { 
         try { 
@@ -218,24 +289,60 @@ const addStudent = async (e) => {
                             </tr> 
                         </thead> 
   
-                        <tbody> 
-                            {students.map(student => ( 
-                                <tr key={student.id}> 
-                                    <td>{student.id}</td> 
-                                    <td>{student.name}</td> 
-                                    <td>{student.course}</td> 
-                                    <td> 
-                                        <button 
-                                            onClick={() => 
-                                                deleteStudent(student.id) 
-                                            } 
-                                        > 
-                                            Delete
-                                        </button> 
-                                    </td> 
-                                </tr> 
-                            ))} 
-                        </tbody> 
+                        
+<tbody>
+    {students.map(student => (
+        <tr key={student.id}>
+            <td>{student.id}</td>
+
+            {editingStudentId === student.id ? (
+                <>
+                    <td>
+                        <input
+                            value={editName}
+                            onChange={e => setEditName(e.target.value)}
+                            placeholder="Student Name"
+                        />
+                    </td>
+
+                    <td>
+                        <input
+                            value={editCourse}
+                            onChange={e => setEditCourse(e.target.value)}
+                            placeholder="Course"
+                        />
+                    </td>
+
+                    <td>
+                        <button onClick={() => updateStudent(student.id)}>
+                            Save
+                        </button>
+
+                        <button onClick={cancelEdit}>
+                            Cancel
+                        </button>
+                    </td>
+                </>
+            ) : (
+                <>
+                    <td>{student.name}</td>
+                    <td>{student.course}</td>
+
+                    <td>
+                        <button onClick={() => startEdit(student)}>
+                            Edit
+                        </button>
+
+                        <button onClick={() => deleteStudent(student.id)}>
+                            Delete
+                        </button>
+                    </td>
+                </>
+            )}
+        </tr>
+    ))}
+</tbody>
+ 
                     </table> 
                 </div> 
             )} 
