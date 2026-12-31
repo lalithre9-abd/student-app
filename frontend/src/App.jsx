@@ -1,6 +1,7 @@
 import React, { useState } from "react"; 
 import axios from "axios"; 
-import "./App.css"; 
+import "./App.css";
+import Swal from "sweetalert2"; 
   
 const API = "https://student-app-2dgo.onrender.com/api"; 
   
@@ -61,31 +62,63 @@ function App() {
     }; 
   
     // Add a student 
-    const addStudent = async (e) => { 
-        e.preventDefault(); 
-  
-        try { 
-            await axios.post( 
-                `${API}/students`, 
-                { name, course }, 
-                { 
-                    headers: { 
-                        Authorization: `Bearer ${token}` 
-                    } 
-                } 
-            ); 
-  
-            setName(""); 
-            setCourse(""); 
-            setMessage("Student added successfully!"); 
-            await fetchStudents(); 
-        } catch (error) { 
-            setMessage( 
-                error.response?.data?.message || 
-                "Unable to add student" 
-            ); 
-        } 
-    }; 
+    
+const addStudent = async (e) => {
+    e.preventDefault();
+
+    const cleanName = name.trim();
+    const cleanCourse = course.trim();
+
+    const duplicate = students.some(
+        student =>
+            student.name.trim().toLowerCase() === cleanName.toLowerCase() &&
+            student.course.trim().toLowerCase() === cleanCourse.toLowerCase()
+    );
+
+    if (duplicate) {
+        Swal.fire({
+            icon: "warning",
+            title: "Duplicate Student!",
+            text: "This student with the same name and course already exists.",
+            confirmButtonText: "OK"
+        });
+        return;
+    }
+
+    try {
+        await axios.post(
+            `${API}/students`,
+            {
+                name: cleanName,
+                course: cleanCourse
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        setName("");
+        setCourse("");
+        setMessage("Student added successfully!");
+
+        Swal.fire({
+            icon: "success",
+            title: "Student Added!",
+            text: "New student added successfully."
+        });
+
+        await fetchStudents();
+
+    } catch (error) {
+        setMessage(
+            error.response?.data?.message ||
+            "Unable to add student"
+        );
+    }
+};
+ 
   
     // Delete a student 
     const deleteStudent = async (id) => { 
